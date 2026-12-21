@@ -9,10 +9,6 @@
 //!
 //! Usage: tracediff [--ticks N] REFERENCE CANDIDATE
 //! Exit code 0: same. 1: a difference. 2: a trace could not be read or is malformed.
-//!
-//! Known gaps, open as contributor tasks (see CONTRIBUTING.md):
-//! - Task 03: when the lengths differ the tool only refuses; it does not say which ticks are
-//!   missing or extra.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -133,6 +129,16 @@ pub fn compare_requested(reference: &[Tick], candidate: &[Tick], expected: usize
     compare(reference, candidate)
 }
 
+fn describe_lengths(reference: usize, candidate: usize) -> String {
+    let first = reference.min(candidate);
+    let difference = if candidate < reference {
+        format!("candidate missing tick {first}")
+    } else {
+        format!("candidate has extra tick {first}")
+    };
+    format!("{difference}: reference {reference} ticks, candidate {candidate} ticks (shared ticks match)")
+}
+
 fn show(v: &Option<String>) -> &str {
     v.as_deref().unwrap_or("(absent)")
 }
@@ -202,7 +208,7 @@ fn main() -> ExitCode {
             ExitCode::from(1)
         }
         Verdict::LengthsDiffer { reference, candidate } => {
-            println!("lengths differ: reference {reference} ticks, candidate {candidate} ticks (the shared ticks match)");
+            println!("{}", describe_lengths(reference, candidate));
             ExitCode::from(1)
         }
     }
@@ -278,6 +284,13 @@ mod tests {
         assert!(matches!(parse("0 =1\n"), Err(ParseError::BadField { .. })));
         assert!(matches!(parse("0 x=1 x=2\n"), Err(ParseError::RepeatedField { .. })));
         assert!(matches!(parse("a x=1\n"), Err(ParseError::BadTick { .. })));
+    }
+
+    #[test]
+    fn length_diagnostics_name_the_first_missing_or_extra_tick() {
+        assert_eq!(describe_lengths(3, 2), "candidate missing tick 2: reference 3 ticks, candidate 2 ticks (shared ticks match)");
+        assert_eq!(describe_lengths(2, 3), "candidate has extra tick 2: reference 2 ticks, candidate 3 ticks (shared ticks match)");
+        assert_eq!(compare(&t("0 x=1\n"), &t("0 x=1\n")), Verdict::Same { ticks: 1 });
     }
 
     #[test]
