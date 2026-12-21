@@ -47,3 +47,15 @@ fn two_identical_gaps_still_fail() {
     let run = [(0, 'A'), (2, 'B')];
     assert!(!same_trace(&run, &run));
 }
+
+#[test]
+fn repeated_tick_in_identical_runs_is_rejected() {
+    let run = [(0, 'A'), (1, 'B'), (1, 'C')];
+    assert!(!same_trace(&run, &run));
+}
+
+#[test]
+fn repeated_letters_on_distinct_ticks_are_valid() {
+    let run = [(0, 'A'), (1, 'A'), (2, 'A')];
+    assert!(same_trace(&run, &run));
+}
