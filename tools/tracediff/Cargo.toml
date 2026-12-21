@@ -2,6 +2,7 @@
 name = "tracediff"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.78"
 license = "MIT"
 description = "Finds the first difference between two per-tick traces"
 

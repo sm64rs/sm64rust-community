@@ -2,6 +2,7 @@
 name = "plant"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.78"
 license = "MIT"
 description = "Plants one small error at a time in a source file and asks whether a test command notices"
 

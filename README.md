@@ -49,6 +49,8 @@ Our translation reference is a PC build of the C code. Cartridge behavior is a s
 - **Like breaking checkers?** Challenge one with synthetic data. Include a case that should still pass.
 - **Work with AI?** Try the [separate author and reviewer prompts](docs/workflow.md). Document a wrong assumption that survived the first review.
 
+The tools need Rust 1.78 or newer. Check with `cargo --version`, and run `rustup update` if it is older.
+
 Start with [one small task](CONTRIBUTING.md). A reproducible counterexample is useful even if you have no fix. Public contributions can be reviewed and merged here. If a finding informs a private test, the maintainer can report the outcome here without sharing private artifacts.
 
 ## Project boundaries

@@ -10,6 +10,8 @@ Follow the instructions at [rustup.rs](https://rustup.rs). When it finishes, ope
 cargo --version
 ```
 
+You need Rust 1.78 or newer. An older Cargo cannot read the tools' `Cargo.lock` files and stops with an error about the lock file version. If your version is older, run `rustup update`. If Rust came from your system's package manager instead, install it from rustup.rs as above.
+
 You also need [Git](https://git-scm.com/downloads) and a free GitHub account.
 
 ## 2. Fork the repository
@@ -19,8 +21,8 @@ On [github.com/sm64rs/sm64rust-community](https://github.com/sm64rs/sm64rust-com
 ## 3. Clone your fork
 
 ```sh
-git clone https://github.com/YOUR-NAME/community.git
-cd community
+git clone https://github.com/YOUR-NAME/sm64rust-community.git
+cd sm64rust-community
 ```
 
 ## 4. Run the tests before changing anything
