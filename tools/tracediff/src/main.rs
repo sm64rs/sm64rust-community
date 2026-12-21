@@ -7,12 +7,10 @@
 //! Ticks start at 0 and rise by one. Lines starting with `#` and empty lines are ignored.
 //! Values are compared as text, so `1.0` and `1` differ.
 //!
-//! Usage: tracediff REFERENCE CANDIDATE
+//! Usage: tracediff [--ticks N] REFERENCE CANDIDATE
 //! Exit code 0: same. 1: a difference. 2: a trace could not be read or is malformed.
 //!
 //! Known gaps, open as contributor tasks (see CONTRIBUTING.md):
-//! - Task 02: there is no way to state how many ticks the experiment requested, so two traces
-//!   that lost the same tail still compare as the same.
 //! - Task 03: when the lengths differ the tool only refuses; it does not say which ticks are
 //!   missing or extra.
 
@@ -90,6 +88,7 @@ pub struct FieldDiff {
 pub enum Verdict {
     Same { ticks: usize },
     Empty,
+    DurationMismatch { expected: usize, reference: usize, candidate: usize },
     Changed { tick: u64, fields: Vec<FieldDiff> },
     LengthsDiffer { reference: usize, candidate: usize },
 }
@@ -121,14 +120,44 @@ pub fn compare(reference: &[Tick], candidate: &[Tick]) -> Verdict {
     Verdict::Same { ticks: reference.len() }
 }
 
+/// Check the independently requested duration before comparing observations.
+/// Zero ticks are inconclusive even when both traces are empty.
+pub fn compare_requested(reference: &[Tick], candidate: &[Tick], expected: usize) -> Verdict {
+    if reference.len() != expected || candidate.len() != expected {
+        return Verdict::DurationMismatch {
+            expected,
+            reference: reference.len(),
+            candidate: candidate.len(),
+        };
+    }
+    compare(reference, candidate)
+}
+
 fn show(v: &Option<String>) -> &str {
     v.as_deref().unwrap_or("(absent)")
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let expected = if args.first().map(String::as_str) == Some("--ticks") {
+        if args.len() < 2 {
+            eprintln!("--ticks requires a nonnegative integer");
+            return ExitCode::from(2);
+        }
+        let count = match args[1].parse::<usize>() {
+            Ok(n) => n,
+            Err(_) => {
+                eprintln!("--ticks requires a nonnegative integer");
+                return ExitCode::from(2);
+            }
+        };
+        args.drain(..2);
+        Some(count)
+    } else {
+        None
+    };
     if args.len() != 2 {
-        eprintln!("usage: tracediff REFERENCE CANDIDATE");
+        eprintln!("usage: tracediff [--ticks N] REFERENCE CANDIDATE");
         return ExitCode::from(2);
     }
     let mut traces = Vec::new();
@@ -148,13 +177,21 @@ fn main() -> ExitCode {
             }
         }
     }
-    match compare(&traces[0], &traces[1]) {
+    let verdict = match expected {
+        Some(n) => compare_requested(&traces[0], &traces[1], n),
+        None => compare(&traces[0], &traces[1]),
+    };
+    match verdict {
         Verdict::Same { ticks } => {
             println!("same: {ticks} ticks");
             ExitCode::SUCCESS
         }
         Verdict::Empty => {
             println!("inconclusive: both traces are empty");
+            ExitCode::from(1)
+        }
+        Verdict::DurationMismatch { expected, reference, candidate } => {
+            println!("duration mismatch: expected {expected} ticks, reference {reference}, candidate {candidate}");
             ExitCode::from(1)
         }
         Verdict::Changed { tick, fields } => {
@@ -243,10 +280,21 @@ mod tests {
         assert!(matches!(parse("a x=1\n"), Err(ParseError::BadTick { .. })));
     }
 
-    // Documents the Task 02 gap: both traces lost tick 2, and the tool cannot know.
     #[test]
-    fn known_gap_a_shared_lost_tail_still_compares_as_same() {
-        let a = t("0 x=1\n1 x=2\n");
-        assert_eq!(compare(&a, &a), Verdict::Same { ticks: 2 });
+    fn requested_duration_detects_a_shared_lost_tail() {
+        let a = t("0 x=1\n1 x=2\n2 x=3\n");
+        assert_eq!(compare_requested(&a, &a, 3), Verdict::Same { ticks: 3 });
+        assert_eq!(compare_requested(&a, &a, 4), Verdict::DurationMismatch {
+            expected: 4, reference: 3, candidate: 3,
+        });
+    }
+
+    #[test]
+    fn zero_requested_ticks_are_inconclusive() {
+        assert_eq!(compare_requested(&[], &[], 0), Verdict::Empty);
+        let a = t("0 x=1\n");
+        assert_eq!(compare_requested(&a, &a, 0), Verdict::DurationMismatch {
+            expected: 0, reference: 1, candidate: 1,
+        });
     }
 }
