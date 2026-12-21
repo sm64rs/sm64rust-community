@@ -25,11 +25,11 @@ Try it on the sample traces in [tracediff/samples](tracediff/samples), from the 
 |---|---|---|
 | `same.txt` | `same: 4 ticks` | 0 |
 | `changed.txt` | `first difference at tick 2` and `y: reference 40, candidate 42` | 1 |
-| `truncated.txt` | `lengths differ: reference 4 ticks, candidate 3 ticks` | 1 |
+| `truncated.txt` | `candidate missing tick 3: reference 4 ticks, candidate 3 ticks (shared ticks match)` | 1 |
 | `missing-tick.txt` | `line 4: expected tick 2, found 3` | 2 |
 | `repeated-tick.txt` | `line 4: expected tick 2, found 1` | 2 |
 
-The tool refuses a trace whose ticks repeat or skip, and an empty pair is inconclusive rather than a pass. Two gaps are open as contributor tasks: it has no way to know how many ticks the experiment requested (Task 02), and when lengths differ it does not yet say which ticks are missing (Task 03). A test named `known_gap_…` documents the first gap. Remove it when you close the gap.
+The tool refuses a trace whose ticks repeat or skip, and an empty pair is inconclusive rather than a pass. If you know how many ticks the run was meant to last, give it with `--ticks N` before the two files. Then two traces that match but are the wrong length fail: `--ticks 5` with `same.txt` prints `duration mismatch: expected 5 ticks, reference 4, candidate 4`, exit code 1. When the two traces have different lengths, the tool names the first missing or extra tick, as in the `truncated.txt` row.
 
 ## plant
 

@@ -11,7 +11,7 @@ work=$(mktemp -d)
 rustc --edition 2021 --test lab/check.rs -o "$work/check" && "$work/check"
 ```
 
-All five starter tests should pass. The tests include demonstrations of a deliberately flawed implementation. Passing them leaves an open question.
+All seven starter tests should pass. The tests include demonstrations of a deliberately flawed implementation. Passing them leaves an open question.
 
 1. Open [check.rs](check.rs). Predict how many pairs `zip` will yield when the inputs have four and three elements.
 2. Write a test where the two runs contain different letters at the same tick. Which checker sees the change?

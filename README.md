@@ -14,7 +14,7 @@ This is the public workshop for the project's testing methods, research and cont
 
 ![Mario's height over frames 240 to 719 of a run in Bob-omb Battlefield. The C build and the build with Rust in it trace the same line on all 720 frames. The same run with one input changed at frame 300 departs from frame 300 on.](docs/img/bob-height.svg)
 
-A 720-frame run in Bob-omb Battlefield: run, jump, triple jump, turn. Each frame we compare Mario's action, position, velocity and speed, and hashes of every object, the camera, collision and sound. The C build and the build with Rust in it matched on every frame. The second line is the control: one button press changed at frame 300, so a comparison that cannot see that difference proves nothing. Measured on 14 December 2026, with 7 game files in Rust and 280 still in C. On 16 December it was 8 in Rust and 279 in C. Most of the game is still C.
+A 720-frame run in Bob-omb Battlefield: run, jump, triple jump, turn. Each frame we compare Mario's action, position, velocity and speed, and hashes of every object, the camera, collision and sound. The C build and the build with Rust in it matched on every frame. The second line is the control: one button press changed at frame 300, so a comparison that cannot see that difference proves nothing. Measured on 14 December 2026, with 7 game files in Rust and 280 still in C. By 21 December 2026, 37 game files were in Rust, each one checked by planting errors in it and replaying 162 recorded runs. Most of the game is still C.
 
 ## Can you spot the false pass?
 
